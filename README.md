@@ -15,7 +15,7 @@ The server will run on port 80.
 
 TODO List:
 
-- [ ] Better custom ports.
+- [x] Better custom ports.
 - [ ] For Mines and Flag, add detailed information (player name).
 - [ ] Refactoring the login system.
 - [ ] Game ending logic.

@@ -6,6 +6,7 @@ export interface Config {
     width: number;
     height: number;
     density: number;
+    port: number;
 }
 
 const __filename = fileURLToPath(import.meta.url);
@@ -40,4 +41,25 @@ export function loadConfig(): Config {
         throw new Error("Invalid config: too large");
     }
     return cfg;
+}
+
+export function getPort() {
+    if (!fs.existsSync(configPath)) {
+        throw new Error(`Config file not found: ${configPath}`);
+    }
+
+    const raw = fs.readFileSync(configPath, "utf-8");
+    let cfg: Config;
+
+    try {
+        cfg = JSON.parse(raw);
+    } catch {
+        throw new Error("Config JSON format error");
+    }
+
+    // --- 校验配置 ---
+    if (typeof cfg.port !== "number" || cfg.port < 0 || cfg.port > 25565 || !Number.isInteger(cfg.width)) {
+        throw new Error("Invalid config: port");
+    }
+    return cfg.port;
 }

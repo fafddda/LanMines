@@ -4,12 +4,14 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import { Game } from "./core.js"
 import os from "os";
+import "./config.js"
+import { getPort } from "./config.js";
 
 const app = express();
 const httpServer = createServer(app);
 const io = new Server(httpServer);
 
-app.use(express.static("public")); // 放前端 HTML/JS 文件
+app.use(express.static("public"));
 
 const game = new Game();
 const socketNameMap: Record<string, string> = {};
@@ -44,7 +46,7 @@ io.on("connection", (socket) => {
     socket.on("action", (msg) => {
         const { x, y, name, click } = msg;
         let updatedCells = game.openCell(name, x, y, click); // 返回更新的格子数组
-        // 广播给所有玩家
+
         io.emit("update", {
             cells: updatedCells
         });
@@ -82,7 +84,9 @@ setInterval(() => {
     });
 }, 1000);
 
-httpServer.listen(80, "0.0.0.0", () => {
+const port = getPort();
+
+httpServer.listen(port, "0.0.0.0", () => {
     const interfaces = os.networkInterfaces();
     let ipList = [];
     for (let name in interfaces) {
@@ -90,5 +94,5 @@ httpServer.listen(80, "0.0.0.0", () => {
             if (iface.family === "IPv4" && !iface.internal) ipList.push(iface.address);
         }
     }
-    console.log(`服务器启动，局域网可访问IP: ${ipList.join(", ")}:3000`);
+    console.log(`服务器启动，局域网可访问IP: ${ipList.join(", ")}: ${port}`);
 });
